@@ -1,0 +1,54 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日足チャート道場</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#142c3a;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:26px;margin:12px 0}small{color:#52717d}.hero,.card{background:white;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 5px 20px #142c3a0b}.hero{background:#123d4a;color:white}.hero small{color:#b9d9db}button{font:inherit;cursor:pointer;border:1px solid #cedce0;background:white;color:#123d4a;border-radius:12px;padding:14px;width:100%;margin:5px 0;text-align:left;font-weight:650}button.primary{background:#087e80;color:white;border:none;text-align:center}button:disabled{cursor:default;opacity:.8}.good{background:#d6f5e7;border-color:#14865c}.bad{background:#ffe4e0;border-color:#d45b50}.row{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:95px;background:#fff;padding:15px;border-radius:14px}.stat b{font-size:24px;display:block}.tag{font-size:14px;color:#087e80;font-weight:bold}svg{width:100%;height:auto;background:#f5f8fa;border-radius:12px}p{line-height:1.65}progress{width:100%;accent-color:#087e80}#note{background:#e5f1f1;padding:14px;border-radius:10px;line-height:1.6}footer{font-size:13px;color:#52717d;margin:20px 0}.back{width:auto;font-size:14px;padding:8px 12px}
+</style><main><header><div><small>毎日5分の投資学習</small><h1>日足チャート道場</h1></div><span>📈</span></header><div id="app"></div><footer>学習用の架空の日足チャートです。相場パターンやアノマリーは将来の値動きを保証しません。成績はこの端末のブラウザに保存されます。</footer></main><script>
+const terms=[
+['三山','高値圏で三つの山を作る形','下落への転換を警戒するが、支持線割れなどの確認が重要'],
+['三川','安値圏で反転を示唆する形の総称','上昇への転換を示唆することがある。定義や呼称には流派差がある'],
+['三空','連続して三つの窓が開く形','買われ過ぎ・売られ過ぎを警戒するが、勢いが続く場合もある'],
+['赤三兵','三本の陽線が段階的に上昇する形','買いの勢いを示唆するが、高値圏や長い上ヒゲには注意'],
+['黒三兵','三本の陰線が段階的に下落する形','売りの勢いを示唆するが、安値圏では反発にも注意'],
+['上げ三法','大陽線の後の小さな押しから上昇再開を示す形','上昇トレンドの継続を示唆するが、下抜けなら前提が崩れる'],
+['下げ三法','大陰線の後の小さな戻りから下落再開を示す形','下落トレンドの継続を示唆するが、上抜けなら前提が崩れる'],
+['陽線','終値が始値より高い足','その日の始値から終値への上昇を示す。翌日の上昇は保証しない'],
+['陰線','終値が始値より低い足','その日の始値から終値への下落を示す'],
+['十字線','始値と終値がほぼ同じ足','売買の拮抗を示すことがある。位置と前後の足を確認する'],
+['上ヒゲ','実体より上の高値までの線','高値から押し戻されたことを示す'],
+['下ヒゲ','実体より下の安値までの線','安値から買い戻されたことを示す'],
+['窓','前日と当日の値幅の間に価格帯の空白がある形','必ず窓を埋めるとは限らない'],
+['支持線','安値付近で下落を支えやすい価格帯','割り込むと下落継続を警戒するがダマシもある'],
+['抵抗線','高値付近で上昇を抑えやすい価格帯','上抜けは上昇継続の材料になるがダマシもある'],
+['出来高','売買が成立した株数など','価格変化の背景を検討する補助情報。方向を単独で決めない'],
+['セル・イン・メイ','5月頃に売るという季節性の格言','市場・期間で傾向は異なり、毎年下落するわけではない'],
+['節分天井・彼岸底','節分頃の高値と春の彼岸頃の安値を意識する格言','日本株の経験則であり、確実な転換日ではない'],
+['1月効果','1月に株価が強くなりやすいとされる傾向','特に小型株などで研究されたが、期間や市場によって異なる'],
+['年末ラリー','年末に株価が上昇しやすいとされる傾向','毎年発生するわけではない'],
+['曜日効果','曜日によって収益率に差があるとされる傾向','取引コストや期間の違いを考慮する'],
+['月末月初効果','月末から月初にかけて株価が強くなるとされる傾向','資金フローなどが仮説だが、必ず再現するとは限らない'],
+['アノマリー','理論だけでは説明しにくい経験的な相場の傾向','因果関係や将来の再現性は別に検証する'],
+['移動平均線','一定期間の価格を平均してつないだ線','過去の価格に基づくため転換への反応が遅れる']
+];
+let Q=[];function add(cat,q,a,wrong,e,chart=null){Q.push({id:Q.length,cat,q,a,wrong,e,chart})}
+terms.forEach((t,i)=>{let peers=terms.filter((_,j)=>j!==i);let w=[peers[(i+1)%23],peers[(i+5)%23],peers[(i+9)%23]];add('知識',t[0]+'とは何ですか？',t[1],w.map(x=>x[1]),t[2]);add('知識',t[1]+'に当てはまる用語は？',t[0],w.map(x=>x[0]),t[2]);add('知識',t[0]+'を使う際に最も適切な考え方は？',t[2],['翌営業日の値動きが確定する','他の情報は一切必要ない','どの市場でも必ず利益が出る'],t[2])});
+const patterns=[
+['赤三兵',[[32,25],[26,19],[20,13],[14,24],[23,31],[30,38]],'買いの勢いが強まっているが、上昇継続の確認が必要','最後の3本が段階的な陽線。安値圏からの反発など、位置も重要。'],
+['黒三兵',[[12,20],[20,28],[28,36],[36,27],[28,20],[21,11]],'売りの勢いが強まっているが、下落継続の確認が必要','最後の3本が段階的な陰線。支持線や反発を確認する。'],
+['三山',[[12,25],[25,38],[38,23],[23,36],[36,22],[22,35],[35,18]],'高値圏で反転を警戒し、支持線割れを確認する','三つの高値とその間の安値に注目。'],
+['上げ三法',[[10,16],[16,35],[32,28],[28,25],[25,22],[22,40]],'上昇トレンド継続を示唆するが下抜けに注意する','大陽線の値幅内の小さな押しから上昇再開。'],
+['下げ三法',[[40,35],[35,16],[19,23],[23,26],[26,29],[29,10]],'下落トレンド継続を示唆するが上抜けに注意する','大陰線の値幅内の小さな戻りから下落再開。'],
+['十字線',[[15,22],[22,29],[29,38],[39,39]],'売買の拮抗が見られ、翌日以降の方向確認が必要','最後の足は始値と終値が同程度。'],
+['長い下ヒゲ',[[40,33],[33,25],[25,18],[18,22,3,24]],'安値から買い戻されたが反転の確認が必要','最後の足の下ヒゲが長い。'],
+['長い上ヒゲ',[[10,18],[18,25],[25,33],[33,29,27,48]],'高値から押し戻されたが下落確定ではない','最後の足の上ヒゲが長い。'],
+['三空（上昇）',[[10,15,9,16],[19,24,18,25],[28,33,27,34],[37,42,36,43]],'上昇の勢いと過熱の両方を警戒する','三つの上方向の窓。逆張りを急がない。'],
+['三空（下落）',[[42,37,36,43],[33,28,27,34],[24,19,18,25],[15,10,9,16]],'下落の勢いと売られ過ぎの両方を警戒する','三つの下方向の窓。反発が保証されるわけではない。']
+];
+patterns.forEach((p,i)=>{for(let v=0;v<4;v++){let chart=p[1].map((c,j)=>[...c].map(n=>n*(1+v*.13)+v*3));let wrong=patterns.filter(x=>x!==p);add('チャート','この日足の特徴として最も近いものは？',p[0],[wrong[i%9][0],wrong[(i+3)%9][0],wrong[(i+6)%9][0]],p[3],chart);add('実践','この日足から今後の値動きについて最も適切に言えることは？',p[2],['翌日は必ず上昇する','翌日は必ず下落する','この形だけで売買すれば損失は出ない'],p[3],chart)}});
+let S={};try{S=JSON.parse(localStorage.chartDojo||'{}')}catch{};let app=document.querySelector('#app'),queue=[],idx=0,mode='',score=0,deadline=0,locked=false,sessionDate='',today=()=>new Date().toLocaleDateString('sv-SE');let mix=a=>[...a].sort(()=>Math.random()-.5);
+function save(){try{localStorage.chartDojo=JSON.stringify(S)}catch{}}
+function home(){let vals=Q.map(q=>S[q.id]).filter(Boolean),master=vals.filter(x=>x.streak>=3).length;app.innerHTML='<div class="hero"><small>PERSONAL TRAINING</small><h2>今日の5分</h2><p>苦手・復習期限・未学習を優先して出題。5分以内を目安に学習します。</p><button class="primary" onclick="start(\'daily\')">今日の学習を始める</button></div><div class="row"><div class="stat"><small>学習済み</small><b>'+vals.length+'/'+Q.length+'</b></div><div class="stat"><small>定着</small><b>'+master+'</b></div><div class="stat"><small>今日の回答</small><b>'+((S.day===today()&&S.count)||0)+'</b></div></div><div class="card"><h2>分野別トレーニング</h2>'+[['知識','用語・酒田五法・アノマリー'],['チャート','日足パターンの判別'],['実践','今後の値動きと注意点'],['wrong','間違えた問題の復習']].map(([m,t])=>'<button onclick="start(\''+m+'\')">'+(m==='wrong'?'復習':m)+'<br><small>'+t+'</small></button>').join('')+'</div>'}
+function priority(q){let x=S[q.id];if(!x)return 3;if(x.streak===0)return 0;if(x.due<=Date.now())return 1;return 8+Math.min(x.streak,5)}
+function start(m){mode=m;idx=score=0;deadline=Date.now()+300000;queue=mix(Q.filter(q=>m==='daily'||m==='wrong'?(m==='daily'||S[q.id]?.streak===0):q.cat===m));if(m==='daily')queue.sort((a,b)=>priority(a)-priority(b)||['知識','チャート','実践'].indexOf(a.cat)-['知識','チャート','実践'].indexOf(b.cat));queue=queue.slice(0,m==='daily'?10:15);if(!queue.length){app.innerHTML='<div class="card">復習対象の問題はありません。<button onclick="home()">ホーム</button></div>';return}show()}
+function draw(c){let min=Math.min(...c.map(x=>x[2]??Math.min(x[0],x[1])-2))-2,max=Math.max(...c.map(x=>x[3]??Math.max(x[0],x[1])+2))+2,Y=n=>165-(n-min)/(max-min)*140;return '<svg viewBox="0 0 320 190" aria-label="架空の日足ローソク足"><text x="10" y="15" fill="#52717d" font-size="11">日足・模式図　陽線＝赤 / 陰線＝青</text>'+[40,80,120,160].map(y=>'<path d="M12 '+y+' H310" stroke="#dce8eb"/>').join('')+c.map((x,i)=>{let X=25+i*270/Math.max(1,c.length-1),color=x[1]>=x[0]?'#d44e45':'#267aa0';return '<line x1="'+X+'" x2="'+X+'" y1="'+Y(x[2]??Math.min(x[0],x[1])-2)+'" y2="'+Y(x[3]??Math.max(x[0],x[1])+2)+'" stroke="'+color+'" stroke-width="2"/><rect x="'+(X-9)+'" y="'+Math.min(Y(x[0]),Y(x[1]))+'" width="18" height="'+Math.max(2,Math.abs(Y(x[0])-Y(x[1])))+'" fill="'+color+'"/>'}).join('')+'</svg>'}
+function show(){locked=false;let q=queue[idx],opts=mix([q.a,...q.wrong]);app.innerHTML='<button class="back" onclick="home()">ホーム</button><div class="card"><span class="tag">'+q.cat+'　'+(idx+1)+' / '+queue.length+'</span><progress value="'+idx+'" max="'+queue.length+'"></progress><h2>'+q.q+'</h2>'+(q.chart?draw(q.chart):'')+'<div id="options"></div><div id="feedback"></div></div>';opts.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(q,t,b);document.querySelector('#options').append(b)})}
+function answer(q,t,b){if(locked)return;locked=true;let good=t===q.a;score+=good?1:0;let old=S[q.id]||{streak:0,total:0,correct:0};let streak=good?old.streak+1:0;S[q.id]={streak,total:old.total+1,correct:old.correct+(good?1:0),due:Date.now()+(good?[0,1,3,7,14,30][Math.min(streak,5)]*86400000:0)};if(S.day!==today()){S.day=today();S.count=0}S.count++;save();document.querySelectorAll('#options button').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('good')});if(!good)b.classList.add('bad');let f=document.querySelector('#feedback');f.innerHTML='<p id="note"><b>'+(good?'正解！':'不正解')+'</b><br>'+q.e+'</p><button class="primary" onclick="next()">次へ</button>'}
+function next(){idx++;if(idx>=queue.length||(mode==='daily'&&Date.now()>=deadline)){app.innerHTML='<div class="hero"><h2>学習完了！</h2><p>'+idx+'問中 '+score+'問 正解</p><p>正解率 '+Math.round(score/idx*100)+'%</p><button class="primary" onclick="home()">ホームに戻る</button></div>';return}show()}home();
+</script></html>
